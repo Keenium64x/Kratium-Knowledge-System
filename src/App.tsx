@@ -1,35 +1,38 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React, { useState } from "react";
+import DocViewer, { DocViewerRenderers } from "@cyntler/react-doc-viewer";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [docs, setDocs] = useState<{ uri: string }[]>([]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return;
+
+    const filesArray = Array.from(e.target.files).map((file) => {
+      const blobUrl = URL.createObjectURL(file);
+      return { uri: blobUrl };
+    });
+
+    setDocs(filesArray);
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <div className="w-full h-screen flex flex-col gap-4 p-4">
+      <input
+        type="file"
+        multiple
+        onChange={handleFileChange}
+        className="border p-2"
+      />
 
-export default App
+      {docs.length > 0 && (
+        <div className="flex-1 border rounded overflow-hidden">
+          <DocViewer
+            documents={docs}
+            pluginRenderers={DocViewerRenderers}
+            style={{ width: "100%", height: "100%" }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
